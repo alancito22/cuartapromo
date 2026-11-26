@@ -35,6 +35,13 @@ main{
   box-shadow:0 6px 24px rgba(20,33,61,.12);
 }
 h1{font-size:1.15rem; font-weight:600; margin:0 0 4px}
+.period{display:flex; align-items:center; gap:10px; margin:16px 0 22px}
+.period label{color:var(--muted); font-size:.95rem}
+.period select{
+  font:inherit; color:var(--ink); background:var(--panel);
+  border:1px solid var(--muted); border-radius:6px; padding:6px 10px;
+}
+.period select:focus-visible{outline:2px solid var(--fill); outline-offset:2px}
 p.sub{margin:0 0 22px; color:var(--muted); font-size:.95rem}
 .pct{
   font-size:clamp(2.6rem,12vw,4.2rem); font-weight:700;
@@ -57,12 +64,27 @@ dd{margin:2px 0 0; font-size:1.15rem; font-weight:600; font-variant-numeric:tabu
 <body>
 <main>
   <h1>Cargando Servicio</h1>
- 
+  <div class="period">
+    <label for="years">Años</label>
+    <select id="years">
+      <option value="20">20</option>
+      <option value="21">21</option>
+      <option value="22">22</option>
+      <option value="23">23</option>
+      <option value="24">24</option>
+      <option value="25">25</option>
+      <option value="26">26</option>
+      <option value="27">27</option>
+      <option value="28">28</option>
+      <option value="29">29</option>
+      <option value="30" selected>30</option>
+    </select>
+  </div>
   <div class="pct" id="pct">0.000000%</div>
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar">
     <div class="fill" id="fill"></div>
   </div>
-  <div class="dates"><span>27/12/2013</span><span>27/12/2043</span></div>
+  <div class="dates"><span>27/12/2013</span><span id="end-date">27/12/2043</span></div>
   <dl>
     <div><dt>Tiempo transcurrido</dt><dd id="elapsed">–</dd></div>
     <div><dt>Tiempo restante</dt><dd id="left">–</dd></div>
@@ -72,9 +94,10 @@ dd{margin:2px 0 0; font-size:1.15rem; font-weight:600; font-variant-numeric:tabu
 <script>
   // Mes en JS: 0 = enero, 11 = diciembre
   const START = new Date(2013, 11, 27).getTime();
-  const END   = new Date(2043, 11, 27).getTime();
   const DAY = 86400000;
 
+  const years = document.getElementById('years');
+  const endDate = document.getElementById('end-date');
   const pct = document.getElementById('pct');
   const fill = document.getElementById('fill');
   const bar = document.getElementById('bar');
@@ -89,15 +112,22 @@ dd{margin:2px 0 0; font-size:1.15rem; font-weight:600; font-variant-numeric:tabu
   }
 
   function update(){
+    const endYear = 2013 + Number(years.value);
+    const end = new Date(endYear, 11, 27).getTime();
     const now = Date.now();
-    const p = Math.min(100, Math.max(0, (now - START) / (END - START) * 100));
+    const p = Math.min(100, Math.max(0, (now - START) / (end - START) * 100));
+    endDate.textContent = '27/12/' + endYear;
     pct.textContent = p.toFixed(6) + '%';
     fill.style.width = p + '%';
     bar.setAttribute('aria-valuenow', p.toFixed(2));
     elapsed.textContent = fmt(Math.max(0, now - START));
-    left.textContent = fmt(Math.max(0, END - now));
+    left.textContent = fmt(Math.max(0, end - now));
   }
 
+  years.addEventListener('change', function(){
+    document.title = 'Cargando… ' + years.value + ' años';
+    update();
+  });
   update();
   setInterval(update, 100);
 </script>
